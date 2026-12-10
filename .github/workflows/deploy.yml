@@ -1,20 +1,22 @@
 name: Deploy
 on:
   push:
-    branches: [main]
+    branches: ['**']   # every branch builds
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Building and testing the app..."
+      - run: echo "Build + tests on ${{ github.ref_name }}"
   deploy-test:
     needs: build
+    if: github.ref_name == 'test'
     runs-on: ubuntu-latest
     environment: test
     steps:
       - run: echo "Deployed to TEST"
   deploy-prod:
-    needs: deploy-test
+    needs: build
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     environment: production
     steps:
